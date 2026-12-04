@@ -1,6 +1,6 @@
 package com.alejandro.escuela.enums;
 
-import com.alejandro.escuela.exceptions.RecursoNoEncontradoException;
+import com.alejandro.escuela.exceptions.DatoInvalidoException;
 import com.alejandro.escuela.utils.StringCustomUtils;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ public enum DiaSemana {
     public static DiaSemana obtenerDiaSemanaPorDescripcion(String descripcion) {
         StringCustomUtils.validarNoVacio(descripcion, "La descripción es requerida");
 
-        String descripcionNormalizada = StringCustomUtils.normalizarTexto(descripcion);
+        String descripcionNormalizada = StringCustomUtils.normalizarTexto(descripcion.trim());
 
         for (DiaSemana diaSemana : values()) {
             if (StringCustomUtils.normalizarTexto(diaSemana.descripcion)
@@ -30,7 +30,7 @@ public enum DiaSemana {
             }
         }
 
-        throw new RecursoNoEncontradoException(
+        throw new DatoInvalidoException(
                 "No existe un día de la semana con la descripción: " + descripcion);
     }
 }

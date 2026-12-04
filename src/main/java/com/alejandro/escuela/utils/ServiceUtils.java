@@ -4,6 +4,8 @@ import com.alejandro.escuela.exceptions.RecursoNoEncontradoException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 @Slf4j
 public class ServiceUtils {
 
@@ -17,9 +19,13 @@ public class ServiceUtils {
 
         log.info("Buscando {} con id: {}", entidad, id);
 
-        return repository.findById(id).orElseThrow(
+        return obtenerEntidadOException(repository.findById(id), id, clase);
+    }
+
+    public static <E, ID> E obtenerEntidadOException(Optional<E> resultado, ID id, Class<E> clase) {
+        return resultado.orElseThrow(
                 () -> new RecursoNoEncontradoException(
-                        entidad + " no encontrado con id: " + id
+                        clase.getSimpleName() + " no encontrado con id: " + id
                 )
         );
     }

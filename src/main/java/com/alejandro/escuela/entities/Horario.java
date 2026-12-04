@@ -10,7 +10,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalTime;
-import java.time.format.DateTimeParseException;
 
 @Entity
 @Table(name = "HORARIOS")
@@ -18,6 +17,8 @@ import java.time.format.DateTimeParseException;
 @NoArgsConstructor
 @Getter @Builder
 public class Horario {
+
+    public static final String FORMATO_HORA = "(?:[01][0-9]|2[0-3]):[0-5][0-9]";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,7 +30,7 @@ public class Horario {
     private Grupo grupo;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "DIA",  nullable = false)
+    @Column(name = "DIA", length = 15, nullable = false)
     private DiaSemana diaSemana;
 
     @Column(name = "HORA_INICIO", length = 5, nullable = false)
@@ -38,44 +39,76 @@ public class Horario {
     @Column(name = "HORA_FIN", length = 5, nullable = false)
     private String horaFin;
 
-    public static void validarDatos(Grupo grupo, DiaSemana diaSemana, String horaInicio, String horaFin) {
-        StringCustomUtils.validarDatoVacioGenerico(grupo, "El grupo es requerido");
-        StringCustomUtils.validarDatoVacioGenerico(diaSemana, "El día es requerido");
-        LocalTime inicio = leerHora(horaInicio);
-        LocalTime fin = leerHora(horaFin);
-        if (!fin.isAfter(inicio)) {
-            throw new DatoInvalidoException("La hora de fin debe ser posterior a la hora de inicio");
-        }
+
+    public static void validarDatos(
+            Grupo grupo,
+            DiaSemana diaSemana,
+            String horaInicio,
+            String horaFin) {
+
+        StringCustomUtils.validarDatoVacioGenerico(
+                grupo, "El grupo es requerido");
+
+        StringCustomUtils.validarDatoVacioGenerico(
+                diaSemana, "El día de la semana es requerido");
+
+
+        StringCustomUtils.validarFormato(horaInicio, FORMATO_HORA, "La hora de inicio debe tener el formato HH:mm");
+        StringCustomUtils.validarFormato(horaFin, FORMATO_HORA, "La hora de fin debe tener el formato HH:mm");
+        LocalTime inicio = LocalTime.parse(horaInicio.trim());
+        LocalTime fin = LocalTime.parse(horaFin.trim());
+
+        if (!fin.isAfter(inicio))
+            throw new DatoInvalidoException(
+                    "La hora de fin debe ser mayor a la hora de inicio");
     }
 
-    private static LocalTime leerHora(String hora) {
-        if (hora == null || hora.length() != 5) {
-            throw new DatoInvalidoException("La hora debe tener formato HH:mm");
-        }
-        try {
-            return LocalTime.parse(hora);
-        } catch (DateTimeParseException e) {
-            throw new DatoInvalidoException("La hora debe tener formato HH:mm");
-        }
-    }
 
-    public void actualizar(Grupo grupo, DiaSemana diaSemana, String horaInicio, String horaFin) {
+    public void actualizar(
+            Grupo grupo,
+            DiaSemana diaSemana,
+            String horaInicio,
+            String horaFin) {
+
         validarDatos(grupo, diaSemana, horaInicio, horaFin);
 
         this.grupo = grupo;
         this.diaSemana = diaSemana;
-        this.horaInicio = horaInicio;
-        this.horaFin = horaFin;
+        this.horaInicio = horaInicio.trim();
+        this.horaFin = horaFin.trim();
     }
 
-    public static Horario crear(Grupo grupo, DiaSemana diaSemana, String horaInicio, String horaFin) {
+
+    public static Horario crear(
+            Grupo grupo,
+            DiaSemana diaSemana,
+            String horaInicio,
+            String horaFin) {
+
         validarDatos(grupo, diaSemana, horaInicio, horaFin);
 
         return Horario.builder()
                 .grupo(grupo)
                 .diaSemana(diaSemana)
-                .horaInicio(horaInicio)
-                .horaFin(horaFin)
+                .horaInicio(horaInicio.trim())
+                .horaFin(horaFin.trim())
                 .build();
+    }
+
+
+    public String obtenerHorario() {
+
+        return this.diaSemana.getDescripcion() + " "
+                + this.horaInicio + " - "
+                + this.horaFin;
+    }
+
+
+    public void asignarGrupo(Grupo grupo) {
+
+        StringCustomUtils.validarDatoVacioGenerico(
+                grupo, "El grupo es requerido");
+
+        this.grupo = grupo;
     }
 }
