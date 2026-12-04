@@ -1,8 +1,10 @@
 package com.alejandro.escuela.mappers;
 
 import com.alejandro.escuela.dto.datos.DatosCurso;
+import com.alejandro.escuela.dto.datos.DatosMaestro;
 import com.alejandro.escuela.dto.maestro.MaestroRequest;
 import com.alejandro.escuela.dto.maestro.MaestroResponse;
+import com.alejandro.escuela.entities.Curso;
 import com.alejandro.escuela.entities.Grupo;
 import com.alejandro.escuela.entities.Maestro;
 import lombok.RequiredArgsConstructor;
@@ -48,5 +50,15 @@ public class MaestroMapper implements CommonMapper<MaestroRequest, MaestroRespon
                         .map(Grupo::getCurso)
                         .map(cursoMapper::entidadADatosCurso)
                         .toList();
+    }
+
+    public DatosMaestro entidadADatosMaestro(Maestro entidad) {
+        return entidad == null
+                ? null
+                : new DatosMaestro(
+                entidad.obtenerNombreCompleto(),
+                entidad.getEmail(),
+                entidad.getTelefono()
+                );
     }
 }

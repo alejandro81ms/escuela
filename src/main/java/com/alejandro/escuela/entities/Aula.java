@@ -21,7 +21,7 @@ public class Aula {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ID_AULA", precision = 10)
+    @Column(name = "ID_AULA")
     private Long id;
 
     @Column(name = "NOMBRE", length = 30, nullable = false, unique = true)
@@ -43,9 +43,6 @@ public class Aula {
 
         ValoresNumericosUtils.validarEnteroPositivo(capacidad,
                 "La capacidad debe ser mayor a 0");
-
-        ValoresNumericosUtils.validarMaximo(capacidad, 9999,
-                "La capacidad debe ser como máximo 9999");
     }
 
     public void actualizar(String nombre, Integer capacidad) {

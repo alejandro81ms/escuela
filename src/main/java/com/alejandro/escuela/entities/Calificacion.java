@@ -1,6 +1,5 @@
 package com.alejandro.escuela.entities;
 
-import com.alejandro.escuela.exceptions.DatoInvalidoException;
 import com.alejandro.escuela.utils.StringCustomUtils;
 import com.alejandro.escuela.utils.ValoresNumericosUtils;
 import jakarta.persistence.*;
@@ -35,28 +34,16 @@ public class Calificacion {
     @JoinColumn(name = "ID_INSCRIPCION", nullable = false, unique = true)
     private Inscripcion inscripcion;
 
-    public static void validarDatos(Inscripcion inscripcion, BigDecimal calificacion) {
-        StringCustomUtils.validarDatoVacioGenerico(inscripcion, "La inscripción es requerida");
-        ValoresNumericosUtils.validarNumeroRequerido(calificacion, "La calificación es requerida");
-        if (calificacion.compareTo(BigDecimal.ZERO) < 0 || calificacion.compareTo(BigDecimal.TEN) > 0
-                || calificacion.stripTrailingZeros().scale() > 1) {
-            throw new DatoInvalidoException("La calificación debe estar entre 0 y 10 con máximo un decimal");
-        }
+    public static Calificacion crear(Inscripcion inscripcion, BigDecimal calificacion) {
+        Calificacion nueva = new Calificacion();
+        nueva.actualizar(inscripcion, calificacion);
+        return nueva;
     }
 
     public void actualizar(Inscripcion inscripcion, BigDecimal calificacion) {
-        validarDatos(inscripcion, calificacion);
-
+        StringCustomUtils.validarDatoVacioGenerico(inscripcion, "La inscripción es requerida");
+        ValoresNumericosUtils.validarNumeroRequerido(calificacion, "La calificación es requerida");
         this.inscripcion = inscripcion;
         this.calificacion = calificacion;
-    }
-
-    public static Calificacion crear(Inscripcion inscripcion, BigDecimal calificacion) {
-        validarDatos(inscripcion, calificacion);
-
-        return Calificacion.builder()
-                .inscripcion(inscripcion)
-                .calificacion(calificacion)
-                .build();
     }
 }

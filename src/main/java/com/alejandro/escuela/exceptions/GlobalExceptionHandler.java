@@ -1,6 +1,8 @@
 package com.alejandro.escuela.exceptions;
 
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -73,10 +75,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         List<String> errores = e.getBindingResult().getFieldErrors().stream()
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
                 .toList();
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST, "Los datos enviados no son válidos.");
-        pd.setProperty("errores", errores);
-        return handleExceptionInternal(e, pd, headers, status, request);
+        return handleExceptionInternal(e, problemaValidacion(errores), headers, status, request);
     }
 
 
@@ -89,10 +88,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         List<String> errores = e.getAllErrors().stream()
                 .map(MessageSourceResolvable::getDefaultMessage)
                 .toList();
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST, "Uno o más parámetros no son válidos.");
-        pd.setProperty("errores", errores);
-        return handleExceptionInternal(e, pd, headers, status, request);
+        return handleExceptionInternal(e, problemaValidacion(errores), headers, status, request);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleRestricciones(ConstraintViolationException e) {
+        return problemaValidacion(e.getConstraintViolations().stream()
+                .map(ConstraintViolation::getMessage).toList());
+    }
+
+    private ProblemDetail problemaValidacion(List<String> errores) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "Los datos enviados no son válidos.");
+        problema.setProperty("errores", errores);
+        return problema;
     }
 
 

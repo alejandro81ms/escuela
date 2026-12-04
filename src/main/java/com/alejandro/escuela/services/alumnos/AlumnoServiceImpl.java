@@ -29,7 +29,7 @@ public class AlumnoServiceImpl implements AlumnoService{
     private final InscripcionRepository inscripcionRepository;
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<AlumnoResponse> listar() {
 
         log.info("Listando todos los alumnos");
@@ -99,7 +99,10 @@ public class AlumnoServiceImpl implements AlumnoService{
 
         alumnoRepository.delete(alumno);
         alumnoRepository.flush();
+
+        log.info("Alumno {} eliminado", alumno.obtenerNombreCompleto());
     }
+
 
     private Alumno obtenerAlumno(Long id){
         return ServiceUtils.obtenerEntidadOException(alumnoRepository, id, Alumno.class);

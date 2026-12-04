@@ -1,6 +1,5 @@
 package com.alejandro.escuela.entities;
 
-import com.alejandro.escuela.exceptions.DatoInvalidoException;
 import com.alejandro.escuela.utils.StringCustomUtils;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -19,6 +18,8 @@ import java.util.List;
 @Getter @Builder
 public class Grupo {
 
+    public static final String FORMATO_PERIODO = "^\\d{4}-(0[1-9]|1[0-2])$";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID_GRUPO")
@@ -32,7 +33,6 @@ public class Grupo {
     @JoinColumn(name = "ID_MAESTRO", nullable = false)
     private Maestro maestro;
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ID_AULA", nullable = false)
     private Aula aula;
@@ -40,40 +40,61 @@ public class Grupo {
     @Column(name = "PERIODO", length = 20, nullable = false)
     private String periodo;
 
-
-    @OneToMany(mappedBy = "grupo", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "grupo", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @Builder.Default
     private List<Horario> horarios = new ArrayList<>();
 
-    @OneToMany(mappedBy = "grupo", cascade = CascadeType.ALL)
-    @Builder.Default
-    private List<Inscripcion> inscripciones = new ArrayList<>();
 
-    public static void validarDatos(Curso curso, Maestro maestro, Aula aula, String periodo) {
+    public static void validarDatos(Curso curso, Maestro maestro, Aula aula) {
         StringCustomUtils.validarDatoVacioGenerico(curso, "El curso es requerido");
         StringCustomUtils.validarDatoVacioGenerico(maestro, "El maestro es requerido");
         StringCustomUtils.validarDatoVacioGenerico(aula, "El aula es requerida");
-        StringCustomUtils.validarFormato(periodo, "[0-9]{4}-(0[1-9]|1[0-2])",
+
+    }
+
+
+    public static void validarPeriodo(String periodo) {
+
+        StringCustomUtils.validarFormato(periodo, FORMATO_PERIODO,
                 "El periodo debe tener el formato yyyy-MM, por ejemplo 2026-01");
     }
 
-    public void actualizar(Curso curso, Maestro maestro, Aula aula, String periodo) {
-        validarDatos(curso, maestro, aula, periodo);
+
+    public void actualizar(String periodo){
+        validarPeriodo(periodo);
+
+        this.periodo = periodo.trim();
+    }
+
+
+    public static Grupo crear(String periodo){
+        validarPeriodo(periodo);
+
+        return Grupo.builder()
+                .periodo(periodo.trim())
+                .build();
+    }
+
+
+    public void asignar(Curso curso, Maestro maestro, Aula aula){
+
+        validarDatos(curso, maestro, aula);
 
         this.curso = curso;
         this.maestro = maestro;
         this.aula = aula;
-        this.periodo = periodo.trim();
     }
 
-    public static Grupo crear(Curso curso, Maestro maestro, Aula aula, String periodo) {
-        validarDatos(curso, maestro, aula, periodo);
 
-        return Grupo.builder()
-                .curso(curso)
-                .maestro(maestro)
-                .aula(aula)
-                .periodo(periodo.trim())
-                .build();
+    public void agregarHorario(Horario horario) {
+
+        StringCustomUtils.validarDatoVacioGenerico(
+                horario, "El horario es requerido");
+
+        horario.asignarGrupo(this);
+
+        this.horarios.add(horario);
     }
+
+
 }

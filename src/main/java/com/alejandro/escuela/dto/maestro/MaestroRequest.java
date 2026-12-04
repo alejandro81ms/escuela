@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-public record
-MaestroRequest(
+@Schema(description = "Datos para registrar o actualizar un maestro")
+public record MaestroRequest(
         @Schema(description = "Nombre del maestro o actualizar un maestro", example = "Alejandro")
         @NotBlank(message = "El nombre es requerido")
         @Size(min = 3, max = 50, message = "El nombre debe tener entre 3 y 50 caracteres")

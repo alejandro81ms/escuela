@@ -19,6 +19,8 @@ public record MaestroResponse(
         @Schema(description = "Teléfono del maestro", example = "1234567890")
         String telefono,
 
-        @Schema(description = "Datos de los cursos del maestro")
+        @Schema(description = "Cursos del maestro", example = """
+                [{"nombre":"Matemáticas I","descripcion":"Fundamentos matemáticos","creditos":6}]
+                """)
         List<DatosCurso> cursos
 ) {}

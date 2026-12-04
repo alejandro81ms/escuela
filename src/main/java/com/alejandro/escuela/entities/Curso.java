@@ -21,7 +21,7 @@ public class Curso {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ID_CURSO", precision = 10)
+    @Column(name = "ID_CURSO")
     private Long id;
 
     @Column(name = "NOMBRE", length = 100, nullable = false, unique = true)
@@ -68,4 +68,5 @@ public class Curso {
                 .creditos(creditos)
                 .build();
     }
+
 }

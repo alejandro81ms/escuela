@@ -26,7 +26,9 @@ public record AlumnoResponse(
         @Schema(description = "Fecha de ingreso", example = "10/01/2025")
         String fechaIngreso,
 
-        @Schema(description = "Calififcaciones del alumno")
+        @Schema(description = "Calificaciones del alumno", example = """
+                [{"curso":"Matemáticas I","periodo":"2026-01","calificacion":8.5}]
+                """)
         List<DatosCalificacion> calificaciones,
 
         @Schema(description = "Promedio del alumno", example = "8")

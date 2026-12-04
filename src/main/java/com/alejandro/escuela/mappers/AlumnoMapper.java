@@ -3,6 +3,7 @@ package com.alejandro.escuela.mappers;
 import com.alejandro.escuela.dto.alumno.AlumnoRequest;
 import com.alejandro.escuela.dto.alumno.AlumnoResponse;
 import com.alejandro.escuela.dto.datos.DatosCalificacion;
+import com.alejandro.escuela.dto.datos.DatosAlumno;
 import com.alejandro.escuela.entities.Alumno;
 import com.alejandro.escuela.entities.Calificacion;
 import com.alejandro.escuela.entities.Inscripcion;
@@ -44,6 +45,11 @@ public class AlumnoMapper implements CommonMapper<AlumnoRequest, AlumnoResponse,
                         StringCustomUtils.localDateAString(entidad.getFechaIngreso()),
                         entidadDatosCalificacion(entidad),
                         entidad.calcularPromedio());
+    }
+
+    public DatosAlumno entidadADatosAlumno(Alumno alumno) {
+        return new DatosAlumno(alumno.obtenerNombreCompleto(), alumno.getMatricula(), alumno.getEmail(),
+                StringCustomUtils.localDateAString(alumno.getFechaIngreso()));
     }
 
     private List<DatosCalificacion> entidadDatosCalificacion(Alumno entidad){

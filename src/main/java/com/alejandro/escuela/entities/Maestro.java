@@ -20,7 +20,7 @@ public class Maestro {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ID_MAESTRO", precision = 10)
+    @Column(name = "ID_MAESTRO")
     private Long id;
 
     @Column(name = "NOMBRE", length = 50, nullable = false)
@@ -58,7 +58,7 @@ public class Maestro {
         StringCustomUtils.validarTamanio(email, 8, 100,
                 "El email es requerido y debe tener entre 8 y 100 caracteres");
 
-        StringCustomUtils.validarTamanio(telefono, 10, 10,
+        StringCustomUtils.validarFormato(telefono, "[0-9]{10}",
                 "El teléfono es requerido y debe tener exactamente 10 dígitos");
     }
 
